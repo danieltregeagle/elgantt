@@ -13,13 +13,13 @@
 
 ;;; Commentary:
 
-;; El Gantt generates a text-based Gantt Chart/Calendar from orgmode files. 
+;; El Gantt generates a text-based Gantt Chart/Calendar from orgmode files.
 ;; El Gannt relies on the use of tags to designate how to generate the charts.
 ;; The goal is to for you to be able to customize your chart without altering
 ;; the way you use org mode. In other words, El Gantt allows you to customize
 ;; your charts while staying out of the way. The chart/calendar generated is
 ;; integrated with orgmode and can jump to the point of an org file and open
-;; an agenda for each day of the chart. See the README. 
+;; an agenda for each day of the chart. See the README.
 
 ;;; License:
 
@@ -52,7 +52,7 @@
 
 ;;;; Usage
 
-;; Run this command: 
+;; Run this command:
 
 ;; `elgantt-open': Open a Gantt Calendar from your agenda files
 
@@ -84,7 +84,7 @@
 (require 'color)
 (require 'org)
 (require 'org-clock)
-(require 'org-id) 
+(require 'org-id)
 
 (require 'org-ql)
 (require 's)
@@ -102,8 +102,8 @@
   "Scroll the calendar to the current month at startup.")
 
 (defcustom elgantt-even-numbered-line-change 5
-  "Percent to darken or lighten even numbered lines in the calendar. If using a dark 
-background default face, lighten by this percent. If using a light background 
+  "Percent to darken or lighten even numbered lines in the calendar. If using a dark
+background default face, lighten by this percent. If using a light background
 default face, darken by this percent.")
 
 (defcustom elgantt-timestamps-to-display '(deadline
@@ -112,7 +112,7 @@ default face, darken by this percent.")
 					   scheduled
 					   timestamp-ia
 					   timestamp-range-ia)
-  "List of the types of timestamps to display in the calendar. Order matters. If an entry has two types of 
+  "List of the types of timestamps to display in the calendar. Order matters. If an entry has two types of
   timestamps, then the first found will be used to determine where it appears in the calendar.
   The following types are accepted: deadline timestamp timestamp-ia scheduled timestamp-range timestamp-range-ia.")
 
@@ -130,29 +130,29 @@ Default: ▲")
   "Use this prefix character to show header depth when the outline is unfolded.")
 
 (defcustom elgantt-active-timestamp-character (propertize "!" 'face
-							  '((t (:family "Iosevka Nerd Font"))))
+							  '((t (:family "Fira Code"))))
   "Character used for active timestamps in the calendar.
 Default: ●")
 (defcustom elgantt-inactive-timestamp-character (propertize ":" 'face
-							    '((t (:family "Iosevka Nerd Font"))))
-  "Character used for inactive timestamps in the calendar. 
+							    '((t (:family "Fira Code"))))
+  "Character used for inactive timestamps in the calendar.
 Default: ⊚")
 (defcustom elgantt-scheduled-character (propertize "*" 'face
-						   '((t (:family "Iosevka Nerd Font"))))
+						   '((t (:family "Fira Code"))))
   "Character used for active timestamps in the calendar.
 Default: ⬟")
 
 (defcustom elgantt-multiple-entry-character (propertize "+" 'face
-							'((t (:family "Iosevka Nerd Font"))))
+							'((t (:family "Fira Code"))))
   "Character used for cells which have multiple entries.
 Default: ☰")
 (defcustom elgantt-timestamp-range-start-character (propertize ">" 'face
-							       '((t (:family "Iosevka Nerd Font"))))
+							       '((t (:family "Fira Code"))))
   "Character shown at the beginning of a timerange.
 Default: ▶")
 
 (defcustom elgantt-timestamp-range-end-character (propertize "<" 'face
-							     '((t (:family "Iosevka Nerd Font"))))
+							     '((t (:family "Fira Code"))))
   "Character shown at the end of a timerange.
 Default: ◀")
 
@@ -168,7 +168,7 @@ Default: ◁")
   "Do you want to put a blank line between the top level headers?")
 
 (defcustom elgantt-draw-overarching-headers nil
-  "Draw a line bracketing the start and end dates for the children of 
+  "Draw a line bracketing the start and end dates for the children of
 and top-level headers, assuming there is no date already associated with the header.")
 
 (defcustom elgantt-agenda-files (org-agenda-files)
@@ -180,8 +180,8 @@ Default: `org-agenda-files'.")
 Default: t")
 
 (defcustom elgantt-start-date (concat (format-time-string "%Y-") "01-01")
-  "Beginning date for the calendar as a string YYYY-MM-DD. 
-Nothing before this date will be parsed or display. 
+  "Beginning date for the calendar as a string YYYY-MM-DD.
+Nothing before this date will be parsed or display.
 Default: the current year.")
 
 (defcustom elgantt-header-column-offset 20
@@ -205,7 +205,7 @@ or a function that returns the desired header. Default: 'outline.")
 
 (defun elgantt--header-line-formatter ()
   "Formats header line according to the value of `elgantt-header-line-format'."
-  (let* ((window-width (window-total-width))
+  (let* ((window-width (max 0 (window-total-width)))
 	 (window-middle (/ window-width 2))
 	 (return-val (make-string window-width ? )))
     (cl-loop for entries in elgantt-custom-header-line
@@ -225,13 +225,13 @@ or a function that returns the desired header. Default: 'outline.")
 			      entry)
 			     (string
 			      (s-pad-right
-			       (or padding 0)
+			       (max 0 (or padding 0))
 			       (or padding-char " ")
 			       (cond ((or (eq prop 'date-at-point)
 					  (eq prop :elgantt-date-at-point))
 				      (elgantt-get-date-at-point))
 				     ((functionp prop) (funcall prop))
-				     (t 
+				     (t
 				      (cl-loop
 				       with text = ""
 				       with props = (elgantt-get-prop-at-point
@@ -248,23 +248,23 @@ or a function that returns the desired header. Default: 'outline.")
 				       return
 				       (if (string= text "") text
 					 (concat (substring text 0 -3)
-						 (make-string (or after-pad 0)
-							      (string-to-char
-							       (or padding-char " ")))))))))))
-		       (when text-props 
+						 (make-string (max 0 (or after-pad 0))
+							      (if (and padding-char (stringp padding-char) (> (length padding-char) 0)) (string-to-char padding-char)
+                                                                32))))))))))
+		       (when text-props
 			 (set-text-properties 0
 					      (length string)
 					      text-props
 					      string))
 		       string)))
 	      finally do
-	      (setq return-val 
+	      (setq return-val
 		    (pcase (car entries)
 		      (:left (concat component
 				     (substring
 				      return-val
 				      (length component))))
-		      (:right (concat 
+		      (:right (concat
 			       (substring return-val 0
 					  (- window-width (length component)))
 			       component))
@@ -280,11 +280,11 @@ in this list from display in the calendar.
 Default: nil")
 
 (defcustom elgantt-insert-header-even-if-no-timestamp nil
-  "Insert a header even if there is no timestamp. 
+  "Insert a header even if there is no timestamp.
 Parent headings will still be inserted if a child has a timestamp, even
 if this is set to nil.")
 
-;; The names refer to the corners of a square. 
+;; The names refer to the corners of a square.
 (defcustom elgantt-draw--top-left "╭"
   "Line drawing char: top left.")
 (defcustom elgantt-draw--top-right "╮"
@@ -308,13 +308,13 @@ if this is set to nil.")
   '((t (:height 1.0)))
   "Vertical line face")
 
-(defface elgantt-header-line-face '((t (:family "Iosevka Nerd Font")))
+(defface elgantt-header-line-face '((t (:family "Fira Code")))
   "Header line face.")
 
-(defface elgantt-odd-numbered-line-face '((t (:family "Iosevka Nerd Font")))
+(defface elgantt-odd-numbered-line-face '((t (:family "Fira Code")))
   "Face applied to odd numbered lines in the calendar.")
 
-(defface elgantt-even-numbered-line-face '((t (:family "Iosevka Nerd Font")))
+(defface elgantt-even-numbered-line-face '((t (:family "Fira Code")))
   "Face applied to even numbered lines in the calendar. Do not set this face.")
 
 ;;;; Constants
@@ -417,7 +417,7 @@ if this is set to nil.")
 	  "]")
   "List of display characters for use as a regexp for finding entries.")
 
-(eval-and-compile 
+(eval-and-compile
   (defconst elgantt-vertical-line-char "|"
     "Character used to draw lines between dates."))
 
@@ -449,7 +449,7 @@ text properties.")
 (defun elgantt--change-symbol-name (symbol &optional prefix suffix
 					   substring-start substring-end)
   "SYMBOL is any symbol name. PREFIX and SUFFIX are a string to be
-prepended or appended to the symbol name and returned as a new 
+prepended or appended to the symbol name and returned as a new
 symbol."
   (intern (concat prefix
 		  (substring (symbol-name symbol)
@@ -498,7 +498,7 @@ All lists must be the same length."
     (user-error "Lists are not all the same length.")))
 
 (defsubst elgantt--get-days-in-year (year)
-  "Return the number of days in YEAR." 
+  "Return the number of days in YEAR."
   (if (elgantt--leap-year-p year) 366 365))
 
 (defun elgantt--leap-year-p (year)
@@ -513,7 +513,7 @@ All lists must be the same length."
   (sort (-non-nil dates) #'string<))
 
 (defun elgantt--date-compare-p (pred date1 date2)
-  "Apply PRED to date1 and date2. 
+  "Apply PRED to date1 and date2.
 PRED is one of =, <, <=, >=, >, or /=."
   (pcase pred
     (`/= (not (string= date1 date2)))
@@ -592,7 +592,7 @@ the overlay at BEGIN. Returns the new overlay."
     overlay))
 
 (defun elgantt--parser ()
-  "Runs at each org heading and returns a plist of 
+  "Runs at each org heading and returns a plist of
 relevant properties to be inserted into the calendar buffer."
   (-let* (((&alist "CATEGORY" elgantt-category
 		   "ITEM" elgantt-headline
@@ -655,7 +655,7 @@ relevant properties to be inserted into the calendar buffer."
 					  (mapcar #'org-no-properties (s-split ":" tag-string t)))
 		       :elgantt-folded elgantt-startup-folded
 		       :elgantt-header (pcase elgantt-header-type
-					 ('root (save-excursion 
+					 ('root (save-excursion
 						  (while (org-up-heading-safe))
 						  (cdar (org-entry-properties (point) "ITEM"))))
 					 ('hashtag (when-let ((hashtag
@@ -672,7 +672,7 @@ relevant properties to be inserted into the calendar buffer."
 					 ((pred functionp) (funcall elgantt-header-type))
 					 (_ (error "Invalid header type.")))
 		       :elgantt-parent (pcase elgantt-header-type
-					 ('root (save-excursion 
+					 ('root (save-excursion
 						  (while (org-up-heading-safe))
 						  (cdar (org-entry-properties (point) "ITEM"))))
 					 ('hashtag
@@ -733,7 +733,7 @@ relevant properties to be inserted into the calendar buffer."
   (if elgantt-insert-header-even-if-no-timestamp
       ;; Seems wasteful to write two separate queries, but
       ;; I do not know how to format a single org-ql query
-      ;; to include or exclude timestamps depending on the value of 
+      ;; to include or exclude timestamps depending on the value of
       ;; the horribly named `elgantt-insert-header-even-if-no-timestamp'
       (mapc #'elgantt--insert-entry
 	    (-non-nil
@@ -766,14 +766,14 @@ list of all props at point. (i.e., the same thing as
 	   ;; If there is only one entry, return it,
 	   ;; as an unnested list (hence the use of car).
 	   ;; If there are two entries with 'all, it
-	   ;;  will return a nested list; if there 
-	   ;; is one entry, the list is not nested. 
+	   ;;  will return a nested list; if there
+	   ;; is one entry, the list is not nested.
 	   ;; TODO: figure out why I wrote it this way.
 	   (car prop-list))
 	  (t
 	   ;; Otherwise, there are more than one entry
 	   ;; and the user only wants one of them.
-	   ;; Prompt the user to select which one. 
+	   ;; Prompt the user to select which one.
 	   ;; TODO: turn this into an elgantt-selection-function that
 	   ;; can be customized by the user
 	   (let ((selection (completing-read "Select entry: "
@@ -796,11 +796,11 @@ Returns nil if not on a header line."
   (setq elgantt--post-command-hooks nil))
 
 (defun elgantt-get-date-at-point (&optional column)
-  "Get the date at point in YYYY-MM-DD format. NOTE: this gets this date 
-  from the location in the calendar, and does not rely on the text properties. 
-  It works on empty cells, and does not rely on the :elgantt-date property." 
+  "Get the date at point in YYYY-MM-DD format. NOTE: this gets this date
+  from the location in the calendar, and does not rely on the text properties.
+  It works on empty cells, and does not rely on the :elgantt-date property."
   ;; HACK: It works, but...
-  (let ((deactivate-mark t)) 
+  (let ((deactivate-mark t))
     (if (not (char-equal (char-after) ?|))
 	(progn
 	  (when (not column)
@@ -809,7 +809,7 @@ Returns nil if not on a header line."
 		(date ""))
 	    (save-excursion
 	      (if (re-search-backward "|" nil t)
-		  (progn 
+		  (progn
 		    (setq date (number-to-string (- current-point (match-beginning 0))))
 		    (goto-char (point-min))
 		    (move-to-column column)
@@ -832,7 +832,7 @@ Returns nil if not on a header line."
       "")))
 
 ;; (defun elgantt-get-date-at-point ()
-;;   "Get the date at point in YYYY-MM-DD format. NOTE: this gets this date 
+;;   "Get the date at point in YYYY-MM-DD format. NOTE: this gets this date
 ;;   from the location in the calendar, and does not rely on any text properties."
 ;;   (if-let* ((previous-vertical-bar (save-excursion
 ;; 				     (when (re-search-backward "|" (point-at-bol) t)
@@ -841,7 +841,7 @@ Returns nil if not on a header line."
 ;; 		    previous-vertical-bar))
 ;; 	    (month (s-count-matches "|" (buffer-substring (point-at-bol) (point))))
 ;; 	    (year (car elgantt--date-range)))
-;;       (progn 
+;;       (progn
 ;; 	(cl-loop until (<= month 12)
 ;; 		 do (setq months (- month 12))
 ;; 		 (setq year (1+ year)))
@@ -852,9 +852,9 @@ Returns nil if not on a header line."
 ;;     ""))
 
 (defun elgantt-get-prop-at-point (&optional prop)
-  "Returns the :elgantt text property value. 
+  "Returns the :elgantt text property value.
   This will be a list of plists with the values stored by
-  `elgantt--parser'. 
+  `elgantt--parser'.
 
   If PROP is specified, return the value of that property in a list.
   If there is more than one entry in the cell, the list will contain
@@ -884,7 +884,7 @@ Returns nil if not on a header line."
   "Place, or move, an overlay on each line, hiding (or showing)
   the month immediately after the headers.
   DIRECTION must be a symbol: `forward' or `backard'."
-  ;; HACK: This was a first draft, but it works well enough. 
+  ;; HACK: This was a first draft, but it works well enough.
   (let ((column (current-column))
 	(line (line-number-at-pos))
 	(date (elgantt-get-date-at-point)))
@@ -892,7 +892,7 @@ Returns nil if not on a header line."
 		(eq direction 'forward))
 	   (progn
 	     (goto-char (point-min))
-	     (setq elgantt--hidden-overlays 
+	     (setq elgantt--hidden-overlays
 		   (cl-loop with num-lines = (count-lines (point-min) (point-max))
 			    for line from 1 to num-lines
 			    collect (make-overlay (progn (move-to-column (1+ elgantt-header-column-offset)) (point))
@@ -936,7 +936,7 @@ Returns nil if not on a header line."
     (cl-loop for overlay in elgantt--hidden-overlays
 	     do (delete-overlay overlay)
 	     finally (setq elgantt--hidden-overlays nil))
-    (dotimes (_ (+ (* (- (car (last (calendar-current-date))) 
+    (dotimes (_ (+ (* (- (car (last (calendar-current-date)))
 			 (car elgantt--date-range))
 		      12)
 		   (1- (string-to-number (substring (format-time-string "%Y-%m-%d") 5 7)))))
@@ -977,7 +977,7 @@ Returns nil if not on a header line."
 	(forward-char 1)
       (forward-char -1))))
 
-;; Programmatic movement functions 
+;; Programmatic movement functions
 (defmacro elgantt--iterate-over-cells (&rest body)
   "Executes BODY at each cell in the calendar, iterating in order
   of buffer position."
@@ -991,7 +991,7 @@ Returns nil if not on a header line."
 (defun elgantt--next-match (property value)
   "Returns the point of the next (chronologically) cell that has PROPERTY and VALUE.
   Returns a list containing the nearest matches that fall on the same date, sorted top to bottom.
-  Returns nil if there are no additional matches. Does not mach a cell which falls on the 
+  Returns nil if there are no additional matches. Does not mach a cell which falls on the
   same day as the current cell."
   (save-excursion
     (cl-loop with target-point = nil
@@ -1013,7 +1013,7 @@ Returns nil if not on a header line."
 
 (defun elgantt--goto-id (id)
   "Go to the cell containing the org-id ID. Return nil if not found.
-  If ID represents an entry that is a time range, go do the first 
+  If ID represents an entry that is a time range, go do the first
   cell in that range."
   ;; If you want to go to the last date in a range, you should
   ;; goto the starting point, get :elgantt-timestamp-range and then
@@ -1031,7 +1031,7 @@ Returns nil if not on a header line."
     (goto-char point)))
 
 (defun elgantt--goto-date (date)
-  "Go to DATE in the current line. 
+  "Go to DATE in the current line.
   DATE is a string in \"YYYY-MM-DD\" format."
   (if-let ((overlay (car elgantt--hidden-overlays))
 	   (start (overlay-start overlay))
@@ -1045,7 +1045,7 @@ Returns nil if not on a header line."
 
 (defmacro elgantt-with-point-at-orig-entry (props &rest body)
   "Execute BODY with point at marker stored in `:elgantt-marker'.
-  Buffer is retrieved from the `:elgantt-org-buffer' property. If PROPS is nil, 
+  Buffer is retrieved from the `:elgantt-org-buffer' property. If PROPS is nil,
   then retrieve PROPS with `elgantt--select-entry’.
   If PROPS is supplied, use those props instead of the props at point."
   (declare (indent 2))
@@ -1070,11 +1070,11 @@ Returns nil if not on a header line."
 (defun elgantt--draw-month-line (year)
   "Inserts the top month line for the calendar."
   (let ((inhibit-read-only t))
-    (insert 
+    (insert
      (if (elgantt--leap-year-p year)
-	 (replace-regexp-in-string "xxxx" (number-to-string year) 
+	 (replace-regexp-in-string "xxxx" (number-to-string year)
 				   elgantt-leap-year-month-line)
-       (replace-regexp-in-string "xxxx" (number-to-string year) 
+       (replace-regexp-in-string "xxxx" (number-to-string year)
 				 elgantt-normal-year-month-line)))))
 
 (defun elgantt--draw-number-line (year)
@@ -1105,7 +1105,7 @@ Returns nil if not on a header line."
 			  (car (plist-get props :elgantt-org-parent))
 			(plist-get props :elgantt-parent)))
 	 (parent-id (cdr (plist-get props :elgantt-org-parent))))
-    
+
     (cl-flet* ((at-header-p (text)
 			    (string= (get-text-property (point-at-bol) 'elgantt-header)
 				     text))
@@ -1115,10 +1115,10 @@ Returns nil if not on a header line."
 	       (format-header (text lev &optional no-prefix)
 			      (concat
 			       (unless no-prefix
-				 (if outlinep 
-				     (make-string (1- lev) (pcase elgantt-level-prefix-char
-							     ((pred characterp) elgantt-level-prefix-char)
-							     ((pred stringp) (string-to-char elgantt-level-prefix-char))))
+				 (if outlinep
+				     (make-string (max 0 (1- lev)) (pcase elgantt-level-prefix-char
+							       ((pred characterp) elgantt-level-prefix-char)
+							       ((pred stringp) (string-to-char elgantt-level-prefix-char))))
 				   (pcase elgantt-level-prefix-char
 				     ((pred stringp) elgantt-level-prefix-char)
 				     ((pred characterp) (char-to-string elgantt-level-prefix-char)))))
@@ -1155,7 +1155,7 @@ Returns nil if not on a header line."
 						   (if (not foldedp)
 						       (at-id-p header-id) t))
 					   return (point))))
-      ;; Good luck figuring this one out. 
+      ;; Good luck figuring this one out.
       (cond (foldedp
 	     (cond
 	      ((parent-found-p)
@@ -1180,7 +1180,7 @@ Returns nil if not on a header line."
 			  (insert-current-header)))))))))
 
 (defun elgantt--get-level-at-point ()
-  "If using the 'heading option of `elgantt-header-type', 
+  "If using the 'heading option of `elgantt-header-type',
   then get the level of the current header."
   (get-text-property (point-at-bol) 'elgantt-level))
 
@@ -1241,7 +1241,7 @@ Returns nil if not on a header line."
   (elgantt--shift-date -1))
 
 (defmacro elgantt--with-point-at (point &rest body)
-  "Move to POINT, execute BODY, and move back. 
+  "Move to POINT, execute BODY, and move back.
 Replacement for (save-excursion (goto-char ...) ...)."
   (declare (indent defun))
   `(save-excursion (goto-char ,point)
@@ -1252,8 +1252,8 @@ Replacement for (save-excursion (goto-char ...) ...)."
 'sibling, or 'parent-or-sibling. If SAVE-EXCURSION is non-nil,
 then return the point but don't move to it.
 
-If `elgantt-header-type' is not 'outline, then 
-this will move to the next header, regardless of the value of 
+If `elgantt-header-type' is not 'outline, then
+this will move to the next header, regardless of the value of
 PLACE."
   (when (and (null place)
 	     (eq 'outline elgantt-header-type))
@@ -1277,7 +1277,7 @@ PLACE."
 			      (and (elgantt--get-level-at-point)
 				   (or (<= (elgantt--get-level-at-point) level)
 				       (= -1 (elgantt--get-level-at-point))))))
-			 
+
 			 (and (elgantt--get-level-at-point)
 			      (or (= -1 (elgantt--get-level-at-point))
 				  (and (elgantt--with-point-at (point-at-eol) (eobp))
@@ -1302,9 +1302,9 @@ PLACE."
 	(goto-char (point-at-eol))
       (goto-char (point-max)))
     (insert "\n"
-	    (substring 
-	     (concat header (make-string elgantt-header-column-offset ? ))
-	     0 elgantt-header-column-offset))
+	    (substring
+	     (concat header (make-string (max 0 elgantt-header-column-offset) ? ))
+	     0 (max 0 elgantt-header-column-offset)))
     (cl-loop for year in elgantt--date-range
 	     do (if (elgantt--leap-year-p year)
 		    (insert elgantt-leap-year-blank-line)
@@ -1313,7 +1313,7 @@ PLACE."
 (defun elgantt--insert-year (year &optional append)
   "For each line in the calendar, insert the appropriate
 lines to display YEAR. If APPEND is t, then add the years
-to the end of the calendar. (This should be calculated automatically, 
+to the end of the calendar. (This should be calculated automatically,
 				  but currently it is not.)"
   (goto-char (point-min))
   (if append
@@ -1337,8 +1337,8 @@ to the end of the calendar. (This should be calculated automatically,
 (defun elgantt--add-year (year)
   "Check to see if YEAR has already been displayed in the calendar.
 If so, do nothing. If not, insert that year for all calendar lines
-and all header lines in the calendar, and push the year onto 
-`elgantt--date-range' so that any new entries will contain the 
+and all header lines in the calendar, and push the year onto
+`elgantt--date-range' so that any new entries will contain the
 proper number of years."
   (when (not (memq year elgantt--date-range))
     (cond ((not elgantt--date-range)
@@ -1408,16 +1408,16 @@ new color."
 			(* -1 percent))))
 
 (defun elgantt--set-vertical-line-face ()
-  (face-spec-set 'elgantt-vertical-line-face 
+  (face-spec-set 'elgantt-vertical-line-face
 		 `((t (:background ,(elgantt--auto-shade-background 100)
 				   :foreground ,(elgantt--auto-shade-background 100)
-				   :height .1)))))
+				   :height 1.0)))))
 
 (defun elgantt--set-even-numbered-line-face ()
   "Set the value of the even numbered face dependinng on the default face."
   ;; This face is set here instead of in the `defface' because I often change my
   ;; theme and want this to be recalculated every time the calendar is drawn,
-  ;; rather than calculated once when the package is loaded. 
+  ;; rather than calculated once when the package is loaded.
   (face-spec-set 'elgantt-even-numbered-line-face
 		 `((t (:inherit default
 				:background
@@ -1458,10 +1458,10 @@ new color."
 	   do (funcall func)))
 
 (defun elgantt--change-char (char &optional point)
-  "Replace the character at point with CHAR, preserving all 
+  "Replace the character at point with CHAR, preserving all
 existing text properties."
   (let ((inhibit-read-only t))
-    (save-excursion 
+    (save-excursion
       (let ((props (text-properties-at (point))))
 	(when point (goto-char point))
 	(insert char)
@@ -1484,7 +1484,7 @@ This is 0.3 red + 0.59 green + 0.11 blue and always between 0 and 255."
 
 (defun elgantt--color-rgb-to-hex (color)
   "Convert an RBG tuple '(R G B) to six digit hex string \"#RRGGBB\""
-  (substring 
+  (substring
    (pcase-let ((`(,r ,g ,b) color))
      (color-rgb-to-hex r g b 2))
    0 7))
@@ -1569,11 +1569,11 @@ in the buffer at point. If PROPERTY, add that text property. See `elgantt--clear
       (put-text-property 0 (length new-string) 'face face new-string))
     (put-text-property (point) (1+ (point)) 'display new-string)
     (put-text-property (point) (1+ (point)) 'juxtapose t)
-    (when property 
+    (when property
       (put-text-property (point) (1+ (point)) property t))))
 
 (defun elgantt--remove-overarching-headers ()
-  "Delete the overarching headers from the calendar." 
+  "Delete the overarching headers from the calendar."
   (let ((inhibit-read-only t))
     (save-excursion
       (goto-char (point-min))
@@ -1597,7 +1597,7 @@ in the buffer at point. If PROPERTY, add that text property. See `elgantt--clear
 date and continuing until the latest date."
   (elgantt--scroll-to-beginning)
   (let ((inhibit-read-only t))
-    (save-excursion 
+    (save-excursion
       (goto-char (point-min))
       (forward-line 1)
       (cl-loop until (progn (save-excursion (end-of-line)
@@ -1677,7 +1677,7 @@ an integer)."
 		       (round (* (- end start) divider-or-percent))))
 		   ((pred integerp)
 		    divider-or-percent)
-		   (_ (error "Invalid type: DIVIDER-OR-PERCENT.")))))    
+		   (_ (error "Invalid type: DIVIDER-OR-PERCENT.")))))
     (save-excursion
       (goto-char start)
       (cl-loop for x from start to end
@@ -1692,8 +1692,8 @@ an integer)."
 
 (defun elgantt--create-gradient (start-color end-color steps &optional midpoint)
   "Returns a list gradient from START-COLOR to END-COLOR with STEPS number of steps.
-Much like `color-gradient' except that you can specify MIDPOINT, which will set the 
-location of the midpoint between the color transition. The colors can be color names, 
+Much like `color-gradient' except that you can specify MIDPOINT, which will set the
+location of the midpoint between the color transition. The colors can be color names,
 i.e., a string, or a hex color, i.e., \"#xxxxxx\""
   (let* ((start-color (elgantt--color-to-rgb start-color))
 	 (end-color (elgantt--color-to-rgb end-color))
@@ -1722,11 +1722,11 @@ Puts the midpoint of the gradient at MIDPOINT. Adds PROPS to the overlay."
 		(unless (elgantt--on-vertical-line-p)
 		  (elgantt--create-overlay (point)
 					   (1+ (point))
-					   (-flatten-n 1 (append 
+					   (-flatten-n 1 (append
 							  `(face ((:background ,(elgantt--color-rgb-to-hex color))))
 							  props)))))
 	      (forward-char))
-	    color-gradient)))) 
+	    color-gradient))))
 
 (defun elgantt--change-brightness-of-background-at-point (point change &optional props)
   "if there is a background font lock color, this will change its brightness"
@@ -1774,14 +1774,14 @@ Puts the midpoint of the gradient at MIDPOINT. Adds PROPS to the overlay."
 	(cl-loop for y from 1 to (1+ (abs y-distance))
 		 do (cond ((= y 1)
 			   (if (> 0 y-distance)
-			       (progn 
+			       (progn
 				 (elgantt--insert-juxtaposition elgantt-draw--top-half-vertical nil nil property face)
 				 (elgantt--forward-line (if (> 0 y-distance) -1 1)))
 			     (elgantt--insert-juxtaposition elgantt-draw--bottom-half-vertical nil nil property face)
 			     (elgantt--forward-line (if (> 0 y-distance) -1 1))))
 			  ((= y (1+ (abs y-distance)))
 			   (if (> 0 y-distance)
-			       (progn 
+			       (progn
 				 (elgantt--insert-juxtaposition elgantt-draw--bottom-half-vertical nil nil property face)
 				 (elgantt--forward-line (if (> 0 y-distance) -1 1)))
 			     (elgantt--insert-juxtaposition elgantt-draw--top-half-vertical nil nil property face)
@@ -1854,10 +1854,10 @@ through all other matching cells."
   "Draws an overlay highlighting the current date, if it is visible."
   ;; TODO: The check for whether to run this (i.e., whether the current
   ;; date is actually in the calendar is in `elgantt-open', but it
-  ;; should be here instead. 
+  ;; should be here instead.
   (when (member (string-to-number (format-time-string "%Y"))
 		elgantt--date-range)
-    (save-excursion 
+    (save-excursion
       (goto-char (point-min))
       (forward-line 1)
       (let ((date-line (elgantt--convert-date-to-column-number (format-time-string "%Y-%m-%d")))
@@ -1872,10 +1872,10 @@ through all other matching cells."
       (goto-char (point-min)))))
 
 (defun elgantt--delete-cell-contents-at-point ()
-  "Remove the character and properties at point, but keep the 
-horizontal line coloring." 
+  "Remove the character and properties at point, but keep the
+horizontal line coloring."
   (let ((inhibit-read-only t))
-    (insert " ") 
+    (insert " ")
     (delete-char 1)
     (backward-char)
     (add-face-text-property (point)
@@ -1914,35 +1914,35 @@ which occur on DATE. If DATE is nil, use `elgantt-get-date-at-point'."
 
 (cl-defmacro elgantt-create-display-rule (name &key docstring args parser body
 					       append disable post-command-hook)
-  "NAME is a symbol used to name new functions that are created. 
+  "NAME is a symbol used to name new functions that are created.
 
-ARGS is a list of the text properties that will be used by the function. 
-Any poperties supplied here will be automatically fetched from 
+ARGS is a list of the text properties that will be used by the function.
+Any poperties supplied here will be automatically fetched from
 the cell at point and let-bound for use within BODY. ARGS should consist of only
-those properties that are stored in a calendar cell. If you need to use 
-data that is not contained in the stored properties, you can add a PARSER. 
+those properties that are stored in a calendar cell. If you need to use
+data that is not contained in the stored properties, you can add a PARSER.
 
 PARSER is is used to add information to cells when the
 calendar is generated. It must be an alist in form of ((property-name . body)).
-You may specify a property-name which begins with a colon, or not. If none is 
-provided, a colon will be added automatically. Body is the body of a function 
-that is called when the point is at the first point of each org heading. 
-Its return value will be assigned to the property-name for each cell, and 
-stored as a text property.  
+You may specify a property-name which begins with a colon, or not. If none is
+provided, a colon will be added automatically. Body is the body of a function
+that is called when the point is at the first point of each org heading.
+Its return value will be assigned to the property-name for each cell, and
+stored as a text property.
 
 DOCSTRING is the docstring of the newly-defined function.
 
 BODY is the body of the display function. DISPLAY-BODY should generally do one
 of the following: Setting an overlay, setting text-properties, changing the face, etc.
-The return value of BODY is ignored and all changes must be made through side-effect. 
+The return value of BODY is ignored and all changes must be made through side-effect.
 - An overlay can be set with `elgantt--create-overlay'.
 - The character of a cell can be changed by using `elgantt--change-char'.
 - The gradient of a cell, or cells, can be changed with `elgantt--draw-gradient'.
-- A progress bar can be drawn with `elgantt--draw-two-color-block'. 
+- A progress bar can be drawn with `elgantt--draw-two-color-block'.
 
 After the display function is created, it is pushed onto `elgantt--display-functions'.
-These functions are run for each cell at point, from the start of the list to the 
-end. 
+These functions are run for each cell at point, from the start of the list to the
+end.
 
 If APPEND is non-nil, then the function will be appended to the end of
 `elgantt--display-functions' rather than pushed to the front.
@@ -1954,7 +1954,7 @@ a unique property value so that it can be cleared. For example adding the proper
 that overlay without interfering with other overlays in the buffer. If POST-COMMAND-HOOK
 is nil, then the hook will be removed if it exists.
 
-If DISABLE is non-nil, then the rule will be removed from the 
+If DISABLE is non-nil, then the rule will be removed from the
 `elgantt--display-rules', any parsing functions created by the rule will
 be removed, and any hook will be removed."
 
@@ -1989,12 +1989,12 @@ be removed, and any hook will be removed."
 		    ;; If the preceding code returns `nil', then the `mapc' function, above,
 		    ;; will not run. Since `elgantt-get-prop-at-point' will return nil
 		    ;; if on an empty cell, it creates a problem if the user wants to run
-		    ;; the command in an empty cell. 
+		    ;; the command in an empty cell.
 		    ;; Thus, if `elgantt--zip' returns nil, this will create a list of nils to
 		    ;; be assigned to the argument list, since nil is not `eq' to (nil),
 		    ;; `mapc' will accept the list and run.
 		    ;; NOTE: I am not sure if simply returning a single (nil) would suffice.
-		    (make-list (if (> 0 (length (elgantt-get-prop-at-point))) 
+		    (make-list (if (> 0 (length (elgantt-get-prop-at-point)))
 				   (length (elgantt-get-prop-at-point)) 1)
 			       (make-list (+ (length ',parser) (length ',args)) nil))))))
 	 (defun ,display-func-name () ,docstring ,@body))
@@ -2028,7 +2028,7 @@ be removed, and any hook will be removed."
   :body ((when (elgantt-get-prop-at-point)
 	   (if (> (length (elgantt-get-prop-at-point)) 1)
 	       (elgantt--change-char elgantt-multiple-entry-character)
-	     (elgantt--change-char (pcase elgantt-date-type 
+	     (elgantt--change-char (pcase elgantt-date-type
 				     (`deadline elgantt-deadline-character)
 				     (`timestamp elgantt-active-timestamp-character)
 				     (`timestamp-range
@@ -2045,28 +2045,28 @@ be removed, and any hook will be removed."
 				     (_ (error "Unrecognized date type."))))))))
 
 (cl-defmacro elgantt-create-action (name &key docstring parser args body binding)
-  "NAME is a symbol used to name new functions that are created. 
+  "NAME is a symbol used to name new functions that are created.
 
-ARGS is a list of the text properties that will be used by the function. 
-Any poperties supplied here will be automatically fetched from 
+ARGS is a list of the text properties that will be used by the function.
+Any poperties supplied here will be automatically fetched from
 the cell at point and let-bound for use within BODY. ARGS should consist of only
-those properties that are stored in a calendar cell. If you need to use 
-data that is not contained, you can add a PARSER. 
+those properties that are stored in a calendar cell. If you need to use
+data that is not contained, you can add a PARSER.
 
 PARSER is is used to add information to cells when the
 calendar is generated. It must be an alist in form of ((property-name . body)).
-You may specify a property-name which begins with a colon, or not. If none is 
-provided, a colon will be added automatically. Body is the body of a function 
-that is called when the point is at the first point of each org heading. 
-Its return value will be assigned to the property-name for each cell, and 
-stored as a text property. 
+You may specify a property-name which begins with a colon, or not. If none is
+provided, a colon will be added automatically. Body is the body of a function
+that is called when the point is at the first point of each org heading.
+Its return value will be assigned to the property-name for each cell, and
+stored as a text property.
 
 DOCSTRING is the docstring of the newly-defined function.
 
 BODY is the body of a function which performs some action on the underlying
 cell, the underlying org file, or something else. If you need to perform some action
 on the org file, or get data from it, use `elgantt-with-point-at-orig-entry'. Otherwise,
-action can do anything you'd like. 
+action can do anything you'd like.
 
 BINDING the key binding for the newly defined ACTION. It allows any
 string accepted by `kbd'."
@@ -2101,7 +2101,7 @@ string accepted by `kbd'."
 						collect (elgantt--add-remove-prop-colon prop)))))
 		    (make-list (+ (length ',parser) (length ',args)) nil)))))
 	 (defun ,action-func-name () ,docstring (interactive) ,@body))
-       (when ',binding 
+       (when ',binding
 	 (define-key elgantt-mode-map (kbd ,binding) #',action-func-name)))))
 
 (defun elgantt--draw-even-odd-background ()
@@ -2132,7 +2132,7 @@ string accepted by `kbd'."
   (if-let* ((props (elgantt--select-entry))
 	    (buffer (plist-get props :elgantt-org-buffer))
 	    (marker (plist-get props :elgantt-marker)))
-      (progn 
+      (progn
 	(switch-to-buffer-other-window buffer)
 	(org-goto-marker-or-bmk marker)
 	(outline-show-entry)
@@ -2155,7 +2155,7 @@ string accepted by `kbd'."
   (interactive)
   (when (<= (current-column) elgantt-header-column-offset)
     (forward-char elgantt-header-column-offset))
-  (when-let ((point (save-excursion 
+  (when-let ((point (save-excursion
 		      (forward-char 1)
 		      (re-search-forward elgantt-cell-entry-re
 					 (point-at-eol)
@@ -2197,7 +2197,7 @@ string accepted by `kbd'."
 
 (defun elgantt--fontify-vertical-bars ()
   (let ((inhibit-read-only t))
-    (save-excursion 
+    (save-excursion
       (goto-char (point-min))
       (while (re-search-forward "|" nil t)
 	(forward-char -1)
@@ -2244,9 +2244,9 @@ string accepted by `kbd'."
     (elgantt--set-vertical-line-face)
     (setq elgantt--date-range nil)
     (setq elgantt--hidden-overlays nil)
-    (insert (make-string elgantt-header-column-offset ? )
+    (insert (make-string (max 0 elgantt-header-column-offset) ? )
 	    "\n"
-	    (make-string elgantt-header-column-offset ? ))
+	    (make-string (max 0 elgantt-header-column-offset) ? ))
     (elgantt--iterate)
     (elgantt--draw-even-odd-background)
     (elgantt--update-display-all-cells)
@@ -2263,6 +2263,8 @@ string accepted by `kbd'."
 (define-derived-mode elgantt-mode special-mode
   "El Gantt"
   "Horizontal calendar interface for orgmode. \{keymap}"
+  (when font-lock-mode
+    (font-lock-mode -1))
   (let ((point (point))
 	(inhibit-read-only t))
     (erase-buffer)
@@ -2278,10 +2280,10 @@ string accepted by `kbd'."
     (elgantt--set-even-numbered-line-face)
     (setq elgantt--date-range nil)
     (setq elgantt--hidden-overlays nil)
-    (insert (make-string elgantt-header-column-offset ? ))
+    (insert (make-string (max 0 elgantt-header-column-offset) ? ))
     (unless elgantt-hide-number-line
       (insert "\n")
-      (insert (make-string elgantt-header-column-offset ? )))
+      (insert (make-string (max 0 elgantt-header-column-offset) ? )))
     (elgantt--iterate)
     (elgantt--draw-even-odd-background)
     (elgantt--update-display-all-cells)
@@ -2294,7 +2296,7 @@ string accepted by `kbd'."
   (add-hook 'post-command-hook #'elgantt--post-command-hook nil t)
   (add-hook 'post-command-hook #'elgantt--vertical-highlight nil t))
 
-;;;###autoload 
+;;;###autoload
 (defun elgantt-open ()
   "Open gantt calendar."
   (interactive)
@@ -2306,7 +2308,3 @@ string accepted by `kbd'."
 (provide 'elgantt)
 
 ;;; elgantt.el ends here
-
-
-
-
